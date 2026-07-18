@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Devolución del préstamo #{{ prestamo.id }}</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {{ formset.management_form }}
+                    {% for form in formset %}
+                    <div class="row mb-3 border rounded p-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Recurso:</label>
+                            {{ form.recurso }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cantidad devuelta:</label>
+                            {{ form.cantidad_devuelta }}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Observaciones:</label>
+                            {{ form.observaciones }}
+                        </div>
+                        {% if form.non_field_errors %}
+                            <p class="text-danger">{{ form.non_field_errors }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="row mt-3">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Devolver
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_prestamos' %}" class="btn btn-secondary w-100">
+                                <i class="fa-solid fa-bars-staggered"></i> Volver
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

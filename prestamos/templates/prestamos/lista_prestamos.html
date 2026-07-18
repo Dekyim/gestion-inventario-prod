@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Lista de prestamos</h1>
+    <a href="{% url 'nuevo_prestamo' %}" class="btn btn-success"><i class="fa-solid fa-plus"></i> Agregar</a>
+</div>
+<table id="tabla_prestamos" class="table table-borderless table-striped">
+    <thead class="border-bottom font-weight-bold">
+        <tr>
+            <td>Estudiante</td>
+            <td>Cédula</td>
+            <td>Encargado</td>
+            <td>Estado</td>
+            <td>Fecha de retiro</td>
+            <td>Fecha de devolución prevista</td>
+            <td>Fecha de devolución</td>
+            <td>Acciones</td>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div class="modal fade" id="modalExtension" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Extender plazo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-extension" method="post">
+                    {% csrf_token %}
+                    <input type="date" name="fecha_devolucion_prevista" id="input-fecha" class="form-control">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="form-extension" class="btn btn-success">Guardar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCorreo" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar envío</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Desea enviar el correo?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                <a id="btn-confirmar-correo" href="#" class="btn btn-success">Si</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block scripts %}
+    <script>
+        document.fonts.ready.then(() => {
+            tabla.responsive.recalc()
+        })
+
+        const urlParams = new URLSearchParams(window.location.search)
+        const cedula = urlParams.get('cedula')
+
+        const tabla = new DataTable('#tabla_prestamos', {
+            responsive: true,
+            serverSide: true,
+            ajax: {
+                url: "{% url 'prestamos_datatable' %}",
+                data: function(d){
+                    if (cedula){
+                        d.cedula = cedula
+                    }
+                    return d
+                }
+            },
+            columns: [
+                { data: 0, responsivePriority: 1 },
+                { data: 1, type:'string', responsivePriority: 4 },
+                { data: 2, responsivePriority: 6 },
+                { data: 3, responsivePriority: 3 },
+                { data: 4, render:function(data){
+                    if (!data) return '-'
+                    const fecha = new Date(data)
+                    return fecha.toLocaleString('es-UY', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12: false})
+                }, responsivePriority: 7 },
+                { data: 5, render: function(data) {
+                    if (!data) return '-'
+                    const [year, month, day] = data.split('-')
+                    return `${day}/${month}/${year}`
+                }, responsivePriority: 8 },
+                { data: 6, render:function(data){
+                    if (!data) return '-'
+                    const fecha = new Date(data)
+                    return fecha.toLocaleString('es-UY', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hour12: false})
+                }, orderable: false, searchable: false, responsivePriority: 5},
+                { data: 7, orderable: false, searchable: false , responsivePriority: 2}
+            ],
+            columnDefs:[{
+                targets: '_all', className: 'align-middle'
+            }],
+            language: { url: 'https://cdn.datatables.net/plug-ins/2.3.8/i18n/es-ES.json' }
+        })
+        
+        document.getElementById('modalExtension').addEventListener('show.bs.modal', (e) => {
+            const id = e.relatedTarget.getAttribute('data-id')
+            const fecha = e.relatedTarget.getAttribute('data-fecha')
+            const hoy = new Date().toISOString().split('T')[0]
+            let minFecha
+            
+            if (fecha > hoy){
+                minFecha = fecha
+            } else {
+                minFecha = hoy
+            }
+
+            document.getElementById('input-fecha').value = fecha
+            document.getElementById('input-fecha').min = minFecha
+            document.getElementById('form-extension').action = `/prestamos/${id}/extension/`
+        })
+
+        document.getElementById('modalCorreo').addEventListener('show.bs.modal', (e) => {
+            const id = e.relatedTarget.getAttribute('data-id')
+            document.getElementById('btn-confirmar-correo').href = `/prestamos/${id}/correo_mora/`
+        })
+    </script>
+{% endblock scripts %}

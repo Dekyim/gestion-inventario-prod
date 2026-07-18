@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Kit</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre:</label>
+                        {{ form.nombre }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción:</label>
+                        {{ form.descripcion }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Enviar
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_kits' %}" class="btn btn-secondary w-100">
+                                <i class="fa-solid fa-bars-staggered"></i> Volver
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

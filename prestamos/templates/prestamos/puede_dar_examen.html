@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Buscar por cédula</h5>
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="input-group">
+                        <input type="text" name="cedula" class="form-control" placeholder="Cédula" value="{{ request.GET.cedula|default:'' }}">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Subir CSV</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="file" name="csv" class="form-control" accept=".csv">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% if resultados %}
+<div class="row justify-content-center">
+    {% if request.user.tiene_permiso %}
+    <div class="col-md-8">
+    {% else %}
+    <div class="col-md-6">
+    {% endif %}
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Resultados</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-striped">
+                    <thead class="border-bottom">
+                        <tr>
+                            <td>Estudiante</td>
+                            <td>Cédula</td>
+                            <td style="white-space: nowrap;">Puede dar examen</td>
+                            {% if request.user.tiene_permiso %}
+                            <td>Acciones</td>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for resultado in resultados %}
+                        <tr>
+                            <td>{{ resultado.nombre }}</td>
+                            <td>{{ resultado.cedula }}</td>
+                            <td style="width: 1%" class="text-center">
+                                {% if resultado.autorizado %}
+                                    <span class="badge bg-success">Sí</span>
+                                {% else %}
+                                    <span class="badge bg-danger">No</span>
+                                {% endif %}
+                            </td>
+                            {% if request.user.tiene_permiso %}
+                            <td class="align-middle">
+                                {% if not resultado.autorizado %}
+                                    <a href="{% url 'lista_prestamos' %}?cedula={{ resultado.cedula }}" class="text-secondary px-0">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock content %}

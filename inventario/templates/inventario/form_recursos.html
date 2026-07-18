@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Recurso</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre:</label>
+                        {{ form.nombre }}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Stock:</label>
+                            {{ form.stock }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stock mínimo:</label>
+                            {{ form.stock_minimo }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad máxima por préstamo:</label>
+                        {{ form.cantidad_maxima_prestamo }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ubicación:</label>
+                        {{ form.ubicacion }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Enviar
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_recursos' %}" class="btn btn-secondary w-100">
+                                <i class="fa-solid fa-bars-staggered"></i> Volver
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

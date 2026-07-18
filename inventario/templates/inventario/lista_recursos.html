@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Lista de recursos</h1>
+    <a href="{%url 'nuevo_recurso'%}" class="btn btn-success"><i class="fa-solid fa-plus"></i> Agregar</a>
+</div>
+<table class="table table-borderless table-striped" id="tabla_recursos">
+    <thead class="border-bottom font-weight-bold">
+        <tr>
+            <td>Nombre</td>
+            <td>Stock</td>
+            <td>Stock Mínimo</td>
+            <td>Ubicación</td>
+            <td>Estado</td>
+            <td>Acciones</td>
+            </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+{% csrf_token %}
+{% endblock content %}
+
+{% block scripts %}
+<script>
+    const tabla = new DataTable('#tabla_recursos', {
+        responsive: true,
+        serverSide: true,
+        ajax: "{% url 'recursos_datatable' %}",
+        columns: [
+            { data: 0, responsivePriority: 1 },
+            { data: 1, responsivePriority: 3 },
+            { data: 2, responsivePriority: 4 },
+            { data: 3, responsivePriority: 5 },
+            { data: 4, responsivePriority: 2 },
+            { data: 5, orderable: false, searchable: false, responsivePriority: 1 },
+        ],
+        language: { url: 'https://cdn.datatables.net/plug-ins/2.3.8/i18n/es-ES.json' }
+    })
+
+    $(document).on('click', '.btn-cambiar-estado', function() {
+        const id = $(this).data('id')
+        $.ajax({
+            url: `/inventario/recursos/cambiar_estado/${id}`,
+            method: 'POST',
+            headers: {'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()},
+            success: function() {
+                tabla.ajax.reload()
+            }
+        })
+    })
+</script>
+{% endblock scripts %}

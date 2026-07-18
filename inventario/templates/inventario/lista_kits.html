@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Lista de kits</h1>
+    <a href="{%url 'nuevo_kit'%}" class="btn btn-success"><i class="fa-solid fa-plus"></i> Agregar</a>
+</div>
+<table class="table table-borderless" id="tabla_kits">
+    <thead class="border-bottom font-weight-bold">
+        <tr>
+            <td>Nombre</td>
+            <td>Descripción</td>
+            <td>Estado</td>
+            <td>Acciones</td>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+{% csrf_token %}
+{% endblock content %}
+
+
+{% block scripts %}
+<script>
+    const tabla = new DataTable('#tabla_kits', {
+        serverSide: true,
+        ajax: "{% url 'kits_datatable' %}",
+        columns: [
+            { data: 0 },
+            { data: 1 },
+            { data: 2 },
+            { data: 3 , orderable: false, searchable: false },
+        ],
+        language: { url: 'https://cdn.datatables.net/plug-ins/2.3.8/i18n/es-ES.json' }
+    })
+
+    $(document).on('click', '.btn-cambiar-estado-kit', function() {
+        const id = $(this).data('id')
+        $.ajax({
+            url: `/inventario/kits/cambiar_estado/${id}`,
+            method: 'POST',
+            headers: {'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()},
+            success: function() {
+                tabla.ajax.reload()
+            }
+        })
+    })
+</script>
+{% endblock scripts %}

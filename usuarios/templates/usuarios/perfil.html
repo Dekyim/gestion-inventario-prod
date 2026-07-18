@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Perfil</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre:</label>
+                        {{ form_perfil.first_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Apellido:</label>
+                        {{ form_perfil.last_name }}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cédula:</label>
+                            <input type="text" class="form-control" value="{{ request.user.cedula }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rol:</label>
+                            <input type="text" class="form-control" value="{{ request.user.get_rol_display }}" disabled>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo:</label>
+                        <input type="text" class="form-control" value="{{ request.user.email }}" disabled>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button type="submit" name="guardar_perfil" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-8 mt-4">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Cambiar contraseña</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña actual:</label>
+                        {{ form_contrasenia.old_password }}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nueva contraseña:</label>
+                            {{ form_contrasenia.new_password1 }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirmar nueva contraseña:</label>
+                            {{ form_contrasenia.new_password2 }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        {% if messages %}
+                            {% for message in messages %}
+                                {% if message.tags == 'error' %}
+                                    <div class="alert alert-danger">{{ message }}</div>
+                                {% else %}
+                                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                        <div class="col-md-12">
+                            <button type="submit" name="cambiar_contrasenia" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

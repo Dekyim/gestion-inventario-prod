@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h1>Lista de préstamos</h1>
+<a href="{% url 'crear_prestamo_estudiante' %}" class="btn btn-success">Solicitar préstamo</a>
+</div>
+<div class="table-responsive">
+    <table id="tabla_prestamos" class="table table-borderless">
+        <thead class="border-bottom font-weight-bold">
+            <tr>
+                <td>Estado</td>
+                <td>Fecha de retiro</td>
+                <td>Fecha de devolución prevista</td>
+                <td>Fecha de devolución</td>
+                <td>Acciones</td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prestamo in lista_prestamos %}
+            <tr>
+                <td>
+                    {% if prestamo.estado == 'PENDIENTE' %}
+                        <span class="badge bg-warning">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'EN_ESPERA' %}
+                        <span class="badge bg-info">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'EN_CURSO' %}
+                        <span class="badge bg-primary">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'DEVUELTO' %}
+                        <span class="badge bg-success">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'EN_MORA' %}
+                        <span class="badge bg-danger">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'RECHAZADO' %}
+                        <span class="badge bg-secondary">{{ prestamo.get_estado_display }}</span>
+                    {% elif prestamo.estado == 'EXPIRADO' %}
+                        <span class="badge bg-dark">{{ prestamo.get_estado_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if prestamo.fecha_retiro is None %}
+                    -
+                    {% else %}
+                        <span class="d-none d-md-inline">{{ prestamo.fecha_retiro }}</span>
+                        <span class="d-md-none">{{ prestamo.fecha_retiro|date:"d/m/y H:i" }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="d-none d-md-inline">{{ prestamo.fecha_devolucion_prevista }}</span>
+                    <span class="d-md-none">{{ prestamo.fecha_devolucion_prevista|date:"d/m/y" }}</span>
+                </td>
+                <td>
+                    {% if prestamo.devolucion_set.first %}
+                        <span class="d-none d-md-inline">{{ prestamo.devolucion_set.first.fecha }}</span>
+                        <span class="d-md-none">{{ prestamo.devolucion_set.first.fecha|date:"d/m/y H:i" }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'lista_prestamo_detalles' prestamo.id %}" class="btn text-secondary px-0">
+                        <i class="fa-solid fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock content %}

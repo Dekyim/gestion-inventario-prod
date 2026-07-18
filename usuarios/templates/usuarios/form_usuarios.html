@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">{% if editando %}Editar usuario{% else %}Registro de usuario{% endif %}</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {% if editando %}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre:</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Apellido:</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo:</label>
+                        <input type="text" class="form-control" value="{{ usuario.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cédula:</label>
+                        <input type="text" class="form-control" value="{{ usuario.cedula }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol:</label>
+                        {{ form.rol }}
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label class="form-label">Correo:</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cédula:</label>
+                        {{ form.cedula }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol:</label>
+                        {{ form.rol }}
+                    </div>
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> {% if editando %}Guardar{% else %}Registrar{% endif %}
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary w-100">
+                                <i class="fa-solid fa-bars-staggered"></i> Volver
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

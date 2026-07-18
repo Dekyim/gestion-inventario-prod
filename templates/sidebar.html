@@ -1,0 +1,29 @@
+<div class="bg-dark text-white d-flex flex-column" style="width: 250px; height: 100vh; position: fixed; top: 0; left: 0;">
+    <h4 class="d-none d-md-block">Inventario</h4>
+    <ul class="nav flex-column">
+        {% if request.user.rol == 'ADMIN' or request.user.rol == 'ENCARGADO' %}
+        <li><a href="{% url 'dashboard' %}" class="nav-link text-white {% if '/prestamos/dashboard' in request.path %}border-start border-3 border-info ps-2{% endif %}">Dashboard</a></li>
+        <li><a href="{% url 'lista_recursos' %}" class="nav-link text-white {% if '/inventario/recursos' in request.path %}border-start border-3 border-info ps-2{% endif %}">Recursos</a></li>
+        <li><a href="{% url 'lista_kits' %}" class="nav-link text-white {% if '/inventario/kits' in request.path %}border-start border-3 border-info ps-2{% endif %}">Kits</a></li>
+        <li><a href="{% url 'lista_prestamos' %}" class="nav-link text-white {% if request.path == '/prestamos/' %}border-start border-3 border-info ps-2{% endif %}">Préstamos</a></li>
+        <li><a href="{% url 'lista_usuarios' %}" class="nav-link text-white {% if request.path == '/usuarios/' %}border-start border-3 border-info ps-2{% endif %}">Usuarios</a></li>
+        <li><a href="{% url 'solicitudes_pendientes' %}" class="nav-link text-white {% if request.path == '/usuarios/solicitudes/' %}border-start border-3 border-info ps-2{% endif %}">Solicitudes pendientes</a></li>        
+        <li><a href="{% url 'puede_dar_examen' %}" class="nav-link text-white {% if 'puede_dar_examen' in request.path %}border-start border-3 border-info ps-2{% endif %}">Puede dar examen?</a></li>
+        <li><a href="{% url 'configuraciones' %}" class="nav-link text-white {% if '/configuraciones' in request.path %}border-start border-3 border-info ps-2{% endif %}">Configuración</a></li>
+        {% endif %}
+    </ul>
+    <div class="mt-auto">
+        <hr class="border-secondary">
+        <p class="mb-2 px-2">{{ request.user.get_full_name }}</p>
+        <div class="px-2 mb-2">
+            <a href="{% url 'perfil' %}" class="btn btn-outline-light w-100">
+                <i class="fa-regular fa-user"></i> Mi perfil
+            </a>
+        </div>
+        <div class="px-2">
+            <a href="{% url 'logout' %}" class="btn btn-outline-light w-100">
+                <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+            </a>
+        </div>
+    </div>
+</div>

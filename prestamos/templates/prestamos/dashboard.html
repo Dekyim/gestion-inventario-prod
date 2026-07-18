@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Recursos más prestados</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="grafico_recursos"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Estudiantes con más mora o prestamos con irregularidades</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="grafico_mora"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Recursos con stock bajo</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <thead class="border-bottom">
+                        <tr>
+                            <td>Recurso</td>
+                            <td>Stock</td>
+                            <td>Stock mínimo</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recurso in stock_bajo %}
+                        <tr>
+                            <td>{{ recurso.nombre }}</td>
+                            <td>{{ recurso.stock }}</td>
+                            <td>{{ recurso.stock_minimo }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ recursos_mas_prestados|json_script:"datos_recursos" }}
+{{ estudiantes_en_mora_o_prestamos_irregulares|json_script:"datos_mora" }}
+{% endblock content %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const datosRecursos = JSON.parse(document.getElementById('datos_recursos').textContent)
+    const datosMora = JSON.parse(document.getElementById('datos_mora').textContent)
+
+    new Chart(document.getElementById('grafico_recursos'),{
+        type: 'bar',
+        data: {
+            labels: datosRecursos.map(r => r.recurso__nombre),
+            datasets: [{
+                label: 'Cantidad prestada',
+                data: datosRecursos.map(r => r.total),
+                backgroundColor: '#00a9e0'
+            }]
+        },
+        options: {
+            indexAxis: 'y'
+        }
+    })
+
+    new Chart(document.getElementById('grafico_mora'),{
+        type: 'bar',
+        data: {
+            labels: datosMora.map(e => e.estudiante__username),
+            datasets: [{
+                label: 'Préstamos en mora o con irregularidades',
+                data: datosMora.map(e=> e.total),
+                backgroundColor: '#dc3545'
+            }]
+        }
+    })
+</script>
+{% endblock scripts %}

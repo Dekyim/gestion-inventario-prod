@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Configuraciones del sistema</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Fecha de devolución prevista:</label>
+                        {{ form.fecha_devolucion_prevista }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Días de anticipación para mandar correo:</label>
+                        {{ form.dias_aviso }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <hr>
+                <div class="d-flex gap-2 mt-2">
+                    <a href="{% url 'actualizar_estados' %}" class="btn btn-warning">Actualizar estados</a>
+                    <a href="{% url 'enviar_correo_aviso' %}" class="btn btn-warning">Enviar correos de aviso</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

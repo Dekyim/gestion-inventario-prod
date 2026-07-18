@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Préstamo #{{ prestamo.id }}</h5>
+        {% if request.user.tiene_permiso %}
+        <p><strong>Estudiante: </strong>{{ prestamo.estudiante }}</p>
+        <p><strong>Cédula: </strong>{{ prestamo.estudiante.cedula }}</p>
+        <p><strong>Encargado: 
+            {% if not prestamo.encargado is None %}
+                </strong>{{ prestamo.encargado }}</p>
+            {% else %}
+            </strong>-</p>
+            {% endif %}
+        {% endif %}
+        <p><strong>Estado: </strong>{{ prestamo.get_estado_display }}</p>
+        {% if prestamo.fecha_retiro is None %}
+        <p><strong>Fecha de retiro: </strong>Sin retirar</p>
+        {% else %}
+        <p><strong>Fecha de retiro: </strong>{{ prestamo.fecha_retiro }}</p>
+        {% endif %}
+        <p><strong>Fecha de devolucion prevista: </strong>{{ prestamo.fecha_devolucion_prevista }}</p>
+        {% if prestamo.estado == 'DEVUELTO' %}
+            <p><strong>Fecha de devolución: </strong>{{ prestamo.devolucion_set.first.fecha}}</p>
+        {% endif %}
+    </div>
+</div>
+<h1>Lista de recursos</h1>
+<div class="table-responsive">
+    <table class="table table-borderless">
+        <thead class="border-bottom font-weight-bold">
+            <tr>
+                <td>Recurso</td>
+                <td>Kit</td>
+                <td>Cantidad</td>
+                <td>Cantidad devuelta</td>
+                <td>Observaciones</td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detalle in detalles %}
+            <tr>
+                <td>{{ detalle.recurso }}</td>
+                <td>
+                {% if detalle.kit %}
+                    {{ detalle.kit }}
+                {% else %}
+                    -
+                {% endif %}
+                </td>    
+                <td>{{ detalle.cantidad }}</td>
+                <td>
+                    {% if detalle.cantidad_devuelta != None %}
+                    {{ detalle.cantidad_devuelta }}
+                    {% endif %}
+                </td>
+                <td>{{ detalle.observaciones }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if prestamo.estado == 'EN_ESPERA' and request.user.rol == 'ESTUDIANTE' %}
+<div class="card text-center">
+  <div class="card-body">
+    <p class="card-text">Una vez que confirmes que está todo, dale a Confirmar.</p>
+    <a href="{% url 'confirmar_prestamo' prestamo.id %}" class="btn btn-success">
+        Confirmar
+    </a>
+  </div>
+</div>
+{% endif %}
+{% if prestamo.estado == 'PENDIENTE' and request.user.tiene_permiso %}
+<div class="card text-center">
+  <div class="card-body">
+    <p class="card-text">Acepta este préstamo?</p>
+    <a href="{% url 'aceptar_prestamo' prestamo.id %}" class="btn btn-success">
+        Si
+    </a>
+    <a href="{% url 'rechazar_prestamo' prestamo.id %}" class="btn btn-danger">
+        No
+    </a>
+  </div>
+</div>
+{% endif %}
+{% if prestamo.estado == 'DEVOLUCION_INICIADA' and request.user.tiene_permiso %}
+<div class="card text-center">
+  <div class="card-body">
+    <p class="card-text">El préstamo tiene irregularidades?</p>
+    <a href="{% url 'devuelto_con_irregularidad' prestamo.id %}" class="btn btn-danger">
+        Si
+    </a>
+    <a href="{% url 'devuelto_correctamente' prestamo.id %}" class="btn btn-success">
+        No
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock content %}
+

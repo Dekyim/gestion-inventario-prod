@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header text-white" style="background-color:#00a9e0;">
+                <h5 class="mb-0">Agregar recursos al préstamo #{{ prestamo.id }}</h5>
+            </div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {% if formset.non_field_errors %}
+                        <p class="text-danger">{{ formset.non_field_errors }}</p>
+                    {% endif %}
+                    {{ formset.management_form }}
+                    <div id="detalle-forms">
+                        {% for form in formset %}
+                        <div class="detalle-form border rounded p-3 mb-3">
+                            <div class="mb-2">
+                                <label class="form-label">Tipo:</label>
+                                {{ form.tipo }}
+                            </div>
+                            <div id="campo-recurso-{{ forloop.counter0 }}" style="display:none">
+                                <div class="mb-2">
+                                    <label class="form-label">Recurso:</label>
+                                    {{ form.recurso }}
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Cantidad:</label>
+                                    {{ form.cantidad }}
+                                </div>
+                            </div>
+                            <div id="campo-kit-{{ forloop.counter0 }}" style="display:none">
+                                <div class="mb-2">
+                                    <label class="form-label">Kit:</label>
+                                    {{ form.kit }}
+                                </div>
+                            </div>
+                            {% if form.non_field_errors %}
+                                <p class="text-danger">{{ form.non_field_errors }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="empty-form" style="display:none">
+                        <div class="detalle-form border rounded p-3 mb-3">
+                            <div class="mb-2">
+                                <label class="form-label">Tipo:</label>
+                                {{ formset.empty_form.tipo }}
+                            </div>
+                            <div id="campo-recurso-__prefix__" style="display:none">
+                                <div class="mb-2">
+                                    <label class="form-label">Recurso:</label>
+                                    {{ formset.empty_form.recurso }}
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Cantidad:</label>
+                                    {{ formset.empty_form.cantidad }}
+                                </div>
+                            </div>
+                            <div id="campo-kit-__prefix__" style="display:none">
+                                <div class="mb-2">
+                                    <label class="form-label">Kit:</label>
+                                    {{ formset.empty_form.kit }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="agregar" class="btn btn-secondary mb-3">
+                        <i class="fa-solid fa-plus"></i> Agregar recurso
+                    </button>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-database"></i> Enviar
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'volver_atras_prestamo' id=prestamo.id %}" class="btn btn-secondary w-100">
+                                <i class="fa-solid fa-bars-staggered"></i> Volver
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+{% block scripts %}
+<script>
+function aplicarListenerTipo(form) {
+    const tipo = form.querySelector('[id$="-tipo"]')
+    tipo.addEventListener('change', function(){
+        const prefix = this.id.replace('-tipo','').replace('id_form-','')
+        document.querySelectorAll(`[id^="campo-"][id$="-${prefix}"]`).forEach(d => d.style.display = 'none')
+        document.getElementById(`campo-${this.value}-${prefix}`).style.display = 'block'
+    })
+}
+const totalForms = document.getElementById('id_form-TOTAL_FORMS')
+const emptyForm = document.getElementById('empty-form')
+const container = document.getElementById('detalle-forms')
+document.getElementById('agregar').addEventListener('click', function(e) {
+    e.preventDefault()
+    const count = parseInt(totalForms.value)
+    const newForm = emptyForm.cloneNode(true)
+    newForm.innerHTML = newForm.innerHTML.replace(/__prefix__/g, count)
+    newForm.style.display = 'block'
+    container.append(newForm)
+    totalForms.value = count + 1
+    aplicarListenerTipo(newForm)
+})
+document.querySelectorAll('.detalle-form').forEach(form => {
+    aplicarListenerTipo(form)
+    const tipo = form.querySelector('[id$="-tipo"]')
+    tipo.dispatchEvent(new Event('change'))
+})
+</script>
+{% endblock scripts %}
