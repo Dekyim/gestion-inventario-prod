@@ -191,7 +191,7 @@ def correo_prestamo_en_mora(prestamo):
                                 <td style="padding:20px; color:#333333; font-size:14px; line-height:1.6;">
                                     <p style="margin:0 0 15px 0;">Hola, <strong>{prestamo.estudiante.first_name}</strong>.</p>
                                     <p style="margin:0 0 20px 0;">
-                                        Mensaje de prueba
+                                        Tienes un préstamo vencido. Por favor, comunícate con el encargado a la mayor brevedad posible.
                                     </p>
                                     
                                     <p style="margin:25px 0 0 0;">
